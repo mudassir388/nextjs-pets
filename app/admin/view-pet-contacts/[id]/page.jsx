@@ -1,32 +1,37 @@
-import Link from "next/link"
-import clientPromise from "../../../../lib/mongodb"
-const { ObjectId } = require("mongodb")
+
+import Link from "next/link";
+import clientPromise from "../../../../lib/mongodb";
+const { ObjectId } = require("mongodb");
 
 export const metadata = {
-  title: "View Contacts For a Pet"
-}
+  title: "View Contacts For a Pet",
+};
 
 async function fetchPetAndContacts(id) {
-  const client = await clientPromise
+  const client = await clientPromise;
 
   if (ObjectId.isValid(id)) {
     const pet = await client
       .db()
       .collection("pets")
-      .findOne({ _id: new ObjectId(id) })
+      .findOne({ _id: new ObjectId(id) });
+
     const contacts = await client
       .db()
       .collection("contacts")
       .find({ petId: new ObjectId(id) })
-      .toArray()
-    return { pet, contacts }
+      .toArray();
+
+    return { pet, contacts };
   }
 
-  return { pet: undefined, contacts: undefined }
+  return { pet: undefined, contacts: undefined };
 }
 
 const EditPage = async ({ params }) => {
-  const { pet, contacts } = await fetchPetAndContacts(params.id)
+  const { id } = await params;
+
+  const { pet, contacts } = await fetchPetAndContacts(id);
 
   if (!pet) {
     return (
@@ -38,7 +43,7 @@ const EditPage = async ({ params }) => {
         </div>
         <h1 className="page-section-title mb-big">Not Found!</h1>
       </div>
-    )
+    );
   }
 
   return (
@@ -49,7 +54,10 @@ const EditPage = async ({ params }) => {
             &laquo; Back to admin dashboard
           </Link>
 
-          <h1 className="page-section-title mb-big">Contacts for {pet.name}</h1>
+          <h1 className="page-section-title mb-big">
+            Contacts for {pet.name}
+          </h1>
+
           <table className="contact-list">
             <tbody>
               <tr>
@@ -57,21 +65,20 @@ const EditPage = async ({ params }) => {
                 <th>Email</th>
                 <th>Comment</th>
               </tr>
-              {contacts.map(contact => {
-                return (
-                  <tr>
-                    <td>{contact.name}</td>
-                    <td>{contact.email}</td>
-                    <td>{contact.comment}</td>
-                  </tr>
-                )
-              })}
+
+              {contacts.map((contact) => (
+                <tr key={contact._id.toString()}>
+                  <td>{contact.name}</td>
+                  <td>{contact.email}</td>
+                  <td>{contact.comment}</td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>
       </div>
     </>
-  )
-}
+  );
+};
 
-export default EditPage
+export default EditPage;

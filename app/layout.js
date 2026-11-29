@@ -1,20 +1,20 @@
-import "./globals.css"
-import { Source_Sans_3 } from "next/font/google"
-import Footer from "../lib/footer"
-import { cookies } from "next/headers"
+import "./globals.css";
+import { Source_Sans_3 } from "next/font/google";
+import Footer from "../lib/footer";
+import { cookies } from "next/headers";
 
-const ss3 = Source_Sans_3({ subsets: ["latin"] })
+const ss3 = Source_Sans_3({ subsets: ["latin"] });
 
 export const metadata = {
   title: "Pet Adoption",
-  description: "The best local pet adoption center."
-}
+  description: "The best local pet adoption center.",
+};
 
-export default function RootLayout({ children }) {
-  const cookieStore = cookies()
-  const adminCookie = cookieStore.get("petadoption") ? cookieStore.get("petadoption").value : ""
+export default async function RootLayout({ children }) {
+  const cookieStore = await cookies();
+  const adminCookie = cookieStore.get("petadoption")?.value ?? "";
 
-  const isAdmin = adminCookie == process.env.SESSIONCOOKIEVALUE
+  const isAdmin = adminCookie === process.env.SESSIONCOOKIEVALUE;
 
   return (
     <html lang="en">
@@ -23,5 +23,5 @@ export default function RootLayout({ children }) {
         <Footer isAdmin={isAdmin} />
       </body>
     </html>
-  )
+  );
 }

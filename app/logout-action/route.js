@@ -1,7 +1,10 @@
-import { NextResponse } from "next/server"
-import { cookies } from "next/headers"
+import { NextResponse } from "next/server";
+import { cookies } from "next/headers";
 
-export async function GET(request) {
-  cookies().delete("petadoption")
-  return NextResponse.json({ message: "Success" })
+export async function GET() {
+  const cookieStore = await cookies();
+
+  cookieStore.delete("petadoption");
+
+  return NextResponse.json({ message: "Success" });
 }
