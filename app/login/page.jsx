@@ -1,26 +1,26 @@
-"use client"
 
-import { useEffect } from "react"
-import Link from "next/link"
-import axios from "axios"
-import { useRouter } from "next/navigation"
+"use client";
+
+import Link from "next/link";
+import axios from "axios";
+
 export default function Login() {
-  const router = useRouter()
-
-  useEffect(() => {
-    router.refresh()
-  }, [])
-
   async function handleSubmit(e) {
-    e.preventDefault()
+    e.preventDefault();
 
-    const loginTest = await axios.post("/login-action", { username: e.target.username.value, password: e.target.password.value })
+    try {
+      const loginTest = await axios.post("/login-action", {
+        username: e.target.username.value,
+        password: e.target.password.value,
+      });
 
-    console.log(loginTest.data.message)
+      console.log(loginTest.data.message);
 
-    if (loginTest.data.message == "Success") {
-      router.push("/admin")
-      router.refresh()
+      if (loginTest.data.message === "Success") {
+        window.location.assign("/admin");
+      }
+    } catch (error) {
+      console.error("Login failed:", error);
     }
   }
 
@@ -31,13 +31,30 @@ export default function Login() {
           &laquo; Back to homepage
         </a>
 
-        <h1 className="page-section-title mb-big">You need to login first.</h1>
+        <h1 className="page-section-title mb-big">
+          You need to login first.
+        </h1>
+
         <form onSubmit={handleSubmit}>
-          <input autoFocus autoComplete="off" className="form-field" type="text" name="username" placeholder="Username" />
-          <input className="form-field" name="password" type="password" placeholder="Password" />
+          <input
+            autoFocus
+            autoComplete="off"
+            className="form-field"
+            type="text"
+            name="username"
+            placeholder="Username"
+          />
+
+          <input
+            className="form-field"
+            name="password"
+            type="password"
+            placeholder="Password"
+          />
+
           <button className="our-btn">Login</button>
         </form>
       </div>
     </div>
-  )
+  );
 }

@@ -1,28 +1,33 @@
-import EditForm from "./edit-form"
-import Link from "next/link"
-import clientPromise from "../../../../lib/mongodb"
-const { ObjectId } = require("mongodb")
+
+import EditForm from "./edit-form";
+import Link from "next/link";
+import clientPromise from "../../../../lib/mongodb";
+
+const { ObjectId } = require("mongodb");
 
 export const metadata = {
-  title: "Edit Existing Pet"
-}
+  title: "Edit Existing Pet",
+};
 
 async function fetchPet(id) {
-  const client = await clientPromise
+  const client = await clientPromise;
 
   if (ObjectId.isValid(id)) {
-    const pet = client
+    const pet = await client
       .db()
       .collection("pets")
-      .findOne({ _id: new ObjectId(id) })
-    return pet
+      .findOne({ _id: new ObjectId(id) });
+
+    return pet;
   }
 
-  return undefined
+  return undefined;
 }
 
 const EditPage = async ({ params }) => {
-  const pet = await fetchPet(params.id)
+  const { id } = await params;
+
+  const pet = await fetchPet(id);
 
   if (!pet) {
     return (
@@ -35,10 +40,10 @@ const EditPage = async ({ params }) => {
           <h1 className="page-section-title mb-big">Not Found!</h1>
         </div>
       </div>
-    )
+    );
   }
 
-  pet._id = pet._id.toString()
+  pet._id = pet._id.toString();
 
   return (
     <>
@@ -53,7 +58,7 @@ const EditPage = async ({ params }) => {
         </div>
       </div>
     </>
-  )
-}
+  );
+};
 
-export default EditPage
+export default EditPage;
